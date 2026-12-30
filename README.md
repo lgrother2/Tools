@@ -1,18 +1,20 @@
-# Kral Tools
+# Monitör Parlaklık
 
-Kral Tools is a personal Windows utility hub. The project includes the dashboard and a standalone monitor brightness app named **Monitör Parlaklık**.
+Windows için monitör parlaklığını ayarlama aracı. Arayüz Türkçe ve İngilizce dillerini destekler; seçilen dil tercihi sonraki açılışlar için kaydedilir.
 
-## Monitor brightness app
-<img width="501" height="559" alt="image" src="https://github.com/user-attachments/assets/826b711d-9148-4405-960b-899b50025699" />
+## Özellikler
 
-`Monitor-Parlaklik.exe` is the compiled Windows application. It finds connected physical monitors through Windows display APIs, reads the monitor model from the local Windows display registry, and controls brightness over DDC/CI. Moving the slider applies the new level immediately. The dim button restores the last brightness level.
+- Bağlı fiziksel monitörleri algılar ve adlarını listeler.
+- Parlaklığı kaydırıcı veya hızlı seviye düğmeleriyle anında ayarlar.
+- Ekranı karartma ve parlaklığı geri yükleme düğmesi içerir.
+- DDC/CI destekli monitörlerde Windows Monitor Configuration API'sini kullanır.
 
-The monitor must support DDC/CI and have it enabled in its on-screen settings menu.
+Harici monitörlerde parlaklık kontrolü için monitör menüsünden DDC/CI özelliğini açmanız gerekebilir. Parlaklık kontrolü sunmayan ekranlarda ayarlama yapılamaz.
 
-## Build the brightness app
+## Çalıştırma
 
-On Windows with the .NET Framework C# compiler installed, run:
+`dist/Monitor-Parlaklik.exe` dosyasını açın. Kaynak kodu `BrightnessApp.cs` dosyasındadır.
 
-```powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:anycpu /optimize+ /win32icon:Kral-Parlaklik.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /out:dist\Monitor-Parlaklik.exe BrightnessApp.cs
-```
+## Dil
+
+Uygulama sistem dilini ilk açılışta algılar. Sağ üstteki **EN/TR** düğmesiyle dili değiştirebilirsiniz; tercih Windows kullanıcı ayarlarında saklanır.

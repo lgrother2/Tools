@@ -16,6 +16,138 @@ internal static class BrightnessApp
     private static Timer applyTimer;
     private static int lastBrightness = 50;
     private static bool isDimmed;
+    private static Label titleLabel;
+    private static Label subtitleLabel;
+    private static Label brightnessTitleLabel;
+    private static Label presetsLabel;
+    private static Label languageLabel;
+    private static Button languageButton;
+    private static string currentLanguage = "tr";
+    private static string statusKey = "Reading";
+    private static object[] statusArguments = new object[0];
+
+    private static readonly Dictionary<string, string> TurkishText = new Dictionary<string, string>
+    {
+        { "WindowTitle", "Monit\u00f6r Parlakl\u0131k" },
+        { "Title", "Monit\u00f6r Parlakl\u0131\u011f\u0131" },
+        { "Subtitle", "Ekran seviyesini h\u0131zl\u0131ca ayarla" },
+        { "Brightness", "PARLAKLIK" },
+        { "Dim", "Ekran\u0131 karart" },
+        { "Restore", "Parlakl\u0131\u011f\u0131 geri y\u00fckle" },
+        { "QuickLevels", "HIZLI SEV\u0130YELER" },
+        { "Reading", "Ekran parlakl\u0131\u011f\u0131 okunuyor..." },
+        { "NoDDC", "DDC/CI ekran bulunamad\u0131. Monit\u00f6r ayarlar\u0131nda DDC/CI a\u00e7\u0131k olmal\u0131." },
+        { "MonitorNoBrightness", "Monit\u00f6r parlakl\u0131k bilgisini vermedi. Monit\u00f6r men\u00fcs\u00fcnde DDC/CI ayar\u0131n\u0131 a\u00e7\u0131p tekrar dene." },
+        { "Ready", "DDC/CI ba\u011flant\u0131s\u0131 haz\u0131r" },
+        { "NoDDCShort", "DDC/CI ekran bulunamad\u0131." },
+        { "MonitorNoControl", "Monit\u00f6r parlakl\u0131k denetimini a\u00e7mad\u0131. Monit\u00f6r men\u00fcs\u00fcnde DDC/CI ayar\u0131n\u0131 kontrol et." },
+        { "Rejected", "Monit\u00f6r parlakl\u0131k de\u011ferini reddetti." },
+        { "BrightnessSet", "Parlakl\u0131k {0}% olarak ayarland\u0131" },
+        { "Failed", "Parlakl\u0131k ayarlanamad\u0131" },
+        { "ErrorTitle", "Parlakl\u0131k hatas\u0131" },
+        { "Language", "Dil" },
+        { "ChangeLanguage", "Dili de\u011fi\u015ftir" }
+    };
+
+    private static readonly Dictionary<string, string> EnglishText = new Dictionary<string, string>
+    {
+        { "WindowTitle", "Monitor Brightness" },
+        { "Title", "Monitor Brightness" },
+        { "Subtitle", "Adjust your screen brightness quickly" },
+        { "Brightness", "BRIGHTNESS" },
+        { "Dim", "Dim screen" },
+        { "Restore", "Restore brightness" },
+        { "QuickLevels", "QUICK PRESETS" },
+        { "Reading", "Reading monitor brightness..." },
+        { "NoDDC", "No DDC/CI monitor found. Enable DDC/CI in your monitor settings." },
+        { "MonitorNoBrightness", "The monitor did not provide brightness information. Enable DDC/CI in its menu, then try again." },
+        { "Ready", "DDC/CI connection ready" },
+        { "NoDDCShort", "No DDC/CI monitor found." },
+        { "MonitorNoControl", "The monitor did not enable brightness control. Check DDC/CI in its menu." },
+        { "Rejected", "The monitor rejected the brightness value." },
+        { "BrightnessSet", "Brightness set to {0}%" },
+        { "Failed", "Could not adjust brightness" },
+        { "ErrorTitle", "Brightness error" },
+        { "Language", "Language" },
+        { "ChangeLanguage", "Change language" }
+    };
+
+    private static string T(string key)
+    {
+        string value;
+        Dictionary<string, string> text = currentLanguage == "en" ? EnglishText : TurkishText;
+        return text.TryGetValue(key, out value) ? value : key;
+    }
+
+    private static string FormatText(string key, params object[] arguments)
+    {
+        return arguments == null || arguments.Length == 0
+            ? T(key)
+            : String.Format(CultureInfo.InvariantCulture, T(key), arguments);
+    }
+
+    private static string LoadLanguage()
+    {
+        try
+        {
+            using (RegistryKey settings = Registry.CurrentUser.OpenSubKey(@"Software\KralTools\MonitorBrightness"))
+            {
+                string saved = settings == null ? null : settings.GetValue("Language") as string;
+                if (String.Equals(saved, "en", StringComparison.OrdinalIgnoreCase)) return "en";
+                if (String.Equals(saved, "tr", StringComparison.OrdinalIgnoreCase)) return "tr";
+            }
+        }
+        catch { }
+        return String.Equals(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, "tr", StringComparison.OrdinalIgnoreCase)
+            ? "tr" : "en";
+    }
+
+    private static void SaveLanguage()
+    {
+        try
+        {
+            using (RegistryKey settings = Registry.CurrentUser.CreateSubKey(@"Software\KralTools\MonitorBrightness"))
+                if (settings != null) settings.SetValue("Language", currentLanguage, RegistryValueKind.String);
+        }
+        catch { }
+    }
+
+    private static void ApplyTranslations()
+    {
+        if (languageButton != null && languageButton.FindForm() != null)
+            languageButton.FindForm().Text = T("WindowTitle");
+        if (titleLabel != null) titleLabel.Text = T("Title");
+        if (subtitleLabel != null) subtitleLabel.Text = T("Subtitle");
+        if (brightnessTitleLabel != null) brightnessTitleLabel.Text = T("Brightness");
+        if (presetsLabel != null) presetsLabel.Text = T("QuickLevels");
+        if (languageLabel != null) languageLabel.Text = T("Language");
+        if (languageButton != null)
+        {
+            languageButton.Text = currentLanguage == "tr" ? "EN" : "TR";
+            languageButton.AccessibleName = T("ChangeLanguage");
+        }
+        if (statusLabel != null) statusLabel.Text = FormatText(statusKey, statusArguments);
+        UpdateDimButton();
+    }
+
+    private static void SetStatus(string key, params object[] arguments)
+    {
+        statusKey = key;
+        statusArguments = arguments ?? new object[0];
+        if (statusLabel != null) statusLabel.Text = FormatText(statusKey, statusArguments);
+    }
+
+    private static void UpdateDimButton()
+    {
+        if (dimButton != null) dimButton.Text = isDimmed ? T("Restore") : T("Dim");
+    }
+
+    private static void SwitchLanguage()
+    {
+        currentLanguage = currentLanguage == "tr" ? "en" : "tr";
+        SaveLanguage();
+        ApplyTranslations();
+    }
 
     [STAThread]
     private static void Main()
@@ -27,8 +159,9 @@ internal static class BrightnessApp
 
     private static Form CreateWindow()
     {
+        currentLanguage = LoadLanguage();
         Form form = new Form();
-        form.Text = "Monitör Parlaklık";
+        form.Text = T("WindowTitle");
         form.StartPosition = FormStartPosition.CenterScreen;
         form.ClientSize = new Size(500, 535);
         form.MinimumSize = new Size(500, 535);
@@ -37,8 +170,22 @@ internal static class BrightnessApp
         form.Font = new Font("Segoe UI", 10F);
         form.Icon = CreateAppIcon();
 
+        languageLabel = new Label();
+        languageLabel.Text = T("Language");
+        languageLabel.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        languageLabel.ForeColor = Color.FromArgb(150, 155, 169);
+        languageLabel.TextAlign = ContentAlignment.MiddleRight;
+        languageLabel.SetBounds(350, 34, 68, 32);
+        form.Controls.Add(languageLabel);
+
+        languageButton = MakeButton(currentLanguage == "tr" ? "EN" : "TR", Color.FromArgb(38, 40, 50), Color.FromArgb(238, 239, 243));
+        languageButton.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        languageButton.SetBounds(426, 34, 44, 32);
+        languageButton.Click += delegate { SwitchLanguage(); };
+        form.Controls.Add(languageButton);
+
         Label mark = new Label();
-        mark.Text = "☼";
+        mark.Text = "\u2600";
         mark.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
         mark.ForeColor = Color.FromArgb(255, 209, 102);
         mark.BackColor = Color.FromArgb(47, 41, 27);
@@ -46,29 +193,29 @@ internal static class BrightnessApp
         mark.SetBounds(30, 28, 56, 56);
         form.Controls.Add(mark);
 
-        Label title = new Label();
-        title.Text = "Monitör Parlaklığı";
-        title.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
-        title.SetBounds(30, 105, 420, 42);
-        form.Controls.Add(title);
+        titleLabel = new Label();
+        titleLabel.Text = T("Title");
+        titleLabel.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+        titleLabel.SetBounds(30, 105, 420, 42);
+        form.Controls.Add(titleLabel);
 
-        Label subtitle = new Label();
-        subtitle.Text = "Ekran seviyesini hızlıca ayarla";
-        subtitle.ForeColor = Color.FromArgb(150, 155, 169);
-        subtitle.SetBounds(33, 151, 420, 25);
-        form.Controls.Add(subtitle);
+        subtitleLabel = new Label();
+        subtitleLabel.Text = T("Subtitle");
+        subtitleLabel.ForeColor = Color.FromArgb(150, 155, 169);
+        subtitleLabel.SetBounds(33, 151, 420, 25);
+        form.Controls.Add(subtitleLabel);
 
         Panel card = new Panel();
         card.BackColor = Color.FromArgb(23, 25, 33);
         card.SetBounds(30, 205, 440, 220);
         form.Controls.Add(card);
 
-        Label brightnessTitle = new Label();
-        brightnessTitle.Text = "PARLAKLIK";
-        brightnessTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        brightnessTitle.ForeColor = Color.FromArgb(157, 163, 178);
-        brightnessTitle.SetBounds(22, 20, 170, 24);
-        card.Controls.Add(brightnessTitle);
+        brightnessTitleLabel = new Label();
+        brightnessTitleLabel.Text = T("Brightness");
+        brightnessTitleLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        brightnessTitleLabel.ForeColor = Color.FromArgb(157, 163, 178);
+        brightnessTitleLabel.SetBounds(22, 20, 170, 24);
+        card.Controls.Add(brightnessTitleLabel);
 
         monitorPicker = new ComboBox();
         monitorPicker.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -105,24 +252,24 @@ internal static class BrightnessApp
         };
         card.Controls.Add(slider);
 
-        dimButton = MakeButton("Ekranı karart", Color.FromArgb(38, 40, 50), Color.FromArgb(238, 239, 243));
+        dimButton = MakeButton(T("Dim"), Color.FromArgb(38, 40, 50), Color.FromArgb(238, 239, 243));
         dimButton.SetBounds(22, 150, 394, 44);
         dimButton.Click += delegate
         {
             if (!isDimmed)
             {
                 if (slider.Value > 0) lastBrightness = slider.Value;
-                if (SetBrightness(0)) { isDimmed = true; dimButton.Text = "Parlaklığı geri yükle"; }
+                if (SetBrightness(0)) { isDimmed = true; UpdateDimButton(); }
             }
             else
             {
-                if (SetBrightness(lastBrightness > 0 ? lastBrightness : 50)) { isDimmed = false; dimButton.Text = "Ekranı karart"; }
+                if (SetBrightness(lastBrightness > 0 ? lastBrightness : 50)) { isDimmed = false; UpdateDimButton(); }
             }
         };
         card.Controls.Add(dimButton);
 
-        Label presetsLabel = new Label();
-        presetsLabel.Text = "HIZLI SEVİYELER";
+        presetsLabel = new Label();
+        presetsLabel.Text = T("QuickLevels");
         presetsLabel.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
         presetsLabel.ForeColor = Color.FromArgb(130, 136, 151);
         presetsLabel.SetBounds(32, 440, 150, 20);
@@ -139,7 +286,7 @@ internal static class BrightnessApp
         }
 
         statusLabel = new Label();
-        statusLabel.Text = "Ekran parlaklığı okunuyor…";
+        SetStatus("Reading");
         statusLabel.ForeColor = Color.FromArgb(148, 154, 168);
         statusLabel.SetBounds(32, 198, 410, 18);
         card.Controls.Add(statusLabel);
@@ -376,7 +523,7 @@ internal static class BrightnessApp
         {
             if (monitors.Count == 0)
             {
-                statusLabel.Text = "DDC/CI ekran bulunamadı. Monitör ayarlarında DDC/CI açık olmalı.";
+                SetStatus("NoDDC");
                 statusLabel.ForeColor = Color.FromArgb(255, 132, 147);
                 return;
             }
@@ -389,13 +536,13 @@ internal static class BrightnessApp
             int index = Math.Max(0, Math.Min(monitors.Count - 1, monitorPicker.SelectedIndex));
             uint min, current, max;
             if (!GetMonitorBrightness(monitors[index].Handle, out min, out current, out max))
-                throw new InvalidOperationException("Monitör parlaklık bilgisini vermedi. Monitör menüsünde DDC/CI ayarını açıp tekrar dene.");
+                throw new InvalidOperationException(T("MonitorNoBrightness"));
             int percent = max == min ? 0 : (int)Math.Round((current - min) * 100.0 / (max - min));
             slider.Value = Math.Max(0, Math.Min(100, percent));
             valueLabel.Text = slider.Value.ToString(CultureInfo.InvariantCulture) + "%";
             lastBrightness = slider.Value > 0 ? slider.Value : 50;
-            statusLabel.Text = "DDC/CI bağlantısı hazır";
             statusLabel.ForeColor = Color.FromArgb(69, 211, 155);
+            SetStatus("Ready");
         }
         catch (Exception ex) { ShowError(ex.Message); }
         finally { ReleaseMonitors(monitors); }
@@ -408,19 +555,20 @@ internal static class BrightnessApp
             List<PhysicalMonitor> monitors = EnumeratePhysicalMonitors();
             try
             {
-                if (monitors.Count == 0) throw new InvalidOperationException("DDC/CI ekran bulunamadı.");
+                if (monitors.Count == 0) throw new InvalidOperationException(T("NoDDCShort"));
                 int index = Math.Max(0, Math.Min(monitors.Count - 1, monitorPicker.SelectedIndex));
                 uint min, current, max;
                 if (!GetMonitorBrightness(monitors[index].Handle, out min, out current, out max))
-                    throw new InvalidOperationException("Monitör parlaklık denetimini açmadı. Monitör menüsünde DDC/CI ayarını kontrol et.");
+                    throw new InvalidOperationException(T("MonitorNoControl"));
                 uint target = min + (uint)Math.Round((max - min) * level / 100.0);
-                if (!SetMonitorBrightness(monitors[index].Handle, target)) throw new InvalidOperationException("Monitör parlaklık değeri reddedildi.");
+                if (!SetMonitorBrightness(monitors[index].Handle, target))
+                    throw new InvalidOperationException(T("Rejected"));
             }
             finally { ReleaseMonitors(monitors); }
             slider.Value = level;
             valueLabel.Text = level.ToString(CultureInfo.InvariantCulture) + "%";
             statusLabel.ForeColor = Color.FromArgb(69, 211, 155);
-            statusLabel.Text = "Parlaklık " + level.ToString(CultureInfo.InvariantCulture) + "% olarak ayarlandı";
+            SetStatus("BrightnessSet", level);
             return true;
         }
         catch (Exception ex)
@@ -433,7 +581,7 @@ internal static class BrightnessApp
     private static void ShowError(string message)
     {
         statusLabel.ForeColor = Color.FromArgb(255, 132, 147);
-        statusLabel.Text = "Parlaklık ayarlanamadı";
-        MessageBox.Show(message, "Parlaklık hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        SetStatus("Failed");
+        MessageBox.Show(message, T("ErrorTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 }
