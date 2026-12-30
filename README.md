@@ -20,5 +20,3 @@ On Windows with the .NET Framework C# compiler installed, run:
 `MakeIcon.ps1` regenerates the icon asset.
 
 ## Dashboard
-
-Open `index.html` to preview the tools dashboard in a browser. Run `npm install` followed by `npm start` to launch the Electron desktop shell. The dashboard includes a brightness card, which uses the Electron bridge when available.
