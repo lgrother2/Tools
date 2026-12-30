@@ -5,7 +5,7 @@ Kral Tools is a personal Windows utility hub. The project includes the dashboard
 ## Monitor brightness app
 <img width="501" height="559" alt="image" src="https://github.com/user-attachments/assets/826b711d-9148-4405-960b-899b50025699" />
 
-`dist/Monitor-Parlaklik.exe` is the compiled Windows application. It finds connected physical monitors through Windows display APIs, reads the monitor model from the local Windows display registry, and controls brightness over DDC/CI. Moving the slider applies the new level immediately. The dim button restores the last brightness level.
+`Monitor-Parlaklik.exe` is the compiled Windows application. It finds connected physical monitors through Windows display APIs, reads the monitor model from the local Windows display registry, and controls brightness over DDC/CI. Moving the slider applies the new level immediately. The dim button restores the last brightness level.
 
 The monitor must support DDC/CI and have it enabled in its on-screen settings menu.
 
