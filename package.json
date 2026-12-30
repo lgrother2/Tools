@@ -1,0 +1,20 @@
+{
+  "name": "kral-tools",
+  "version": "1.0.0",
+  "description": "Kral Tools desktop utility hub",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "tr.kral.tools",
+    "productName": "Kral Tools",
+    "files": ["index.html", "styles.css", "app.js", "main.cjs", "preload.cjs"],
+    "win": {"target": ["nsis", "portable"]}
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kral Tools</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">K</div><div><strong>Kral Tools</strong><span>kişisel araç merkezi</span></div></div>
+      <nav>
+        <button class="nav-item active" data-view="all"><span>⌂</span> Genel Bakış</button>
+        <button class="nav-item" data-view="favorites"><span>★</span> Favoriler</button>
+        <button class="nav-item" data-view="recent"><span>↺</span> Son Kullanılanlar</button>
+      </nav>
+      <div class="nav-label">KATEGORİLER</div>
+      <nav>
+        <button class="nav-item" data-filter="system"><span>◈</span> Sistem</button>
+        <button class="nav-item" data-filter="developer"><span>⌘</span> Geliştirici</button>
+        <button class="nav-item" data-filter="files"><span>▣</span> Dosyalar</button>
+        <button class="nav-item" data-filter="utility"><span>✦</span> Yardımcılar</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="mini-status"><i></i><span>Yerel çalışma hazır</span></div><small>v1.0.0 · Kral Edition</small></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="breadcrumb">Kral Tools <span>/</span> <b>Genel Bakış</b></div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="Tema değiştir">☼</button><div class="avatar">K</div></div></header>
+      <section class="hero"><div><p class="eyebrow">KİŞİSEL ARAÇ MERKEZİN</p><h1>Ne yapmak istiyorsun, kral?</h1><p class="subtext">Beraber geliştirdiğimiz araçlara tek yerden hızlıca ulaş.</p></div><div class="hero-glow"></div></section>
+      <div class="toolbar"><div class="search"><span>⌕</span><input id="search" placeholder="Araçlarda ara..." autocomplete="off" /><kbd>Ctrl K</kbd></div><button class="add-btn" id="addBtn">＋ Araç ekle</button></div>
+      <section class="quick-row"><div class="quick-card"><span class="quick-icon purple">◉</span><div><b>12</b><small>Toplam araç</small></div></div><div class="quick-card"><span class="quick-icon blue">★</span><div><b id="favCount">0</b><small>Favori araç</small></div></div><div class="quick-card"><span class="quick-icon green">↗</span><div><b>Bugün</b><small>Son kullanım</small></div></div></section>
+      <div class="section-heading"><div><h2>Araçların</h2><p id="resultText">Hepsi tek yerde, hazır bekliyor.</p></div><select id="sort"><option value="default">Önerilen sıralama</option><option value="name">Ada göre</option><option value="category">Kategoriye göre</option></select></div>
+      <section class="tools-grid" id="toolsGrid"></section>
+      <div class="empty" id="empty" hidden><div>⌕</div><h3>Araç bulunamadı</h3><p>Arama kelimesini veya filtreyi değiştirmeyi dene.</p></div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
