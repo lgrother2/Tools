@@ -16,7 +16,3 @@ On Windows with the .NET Framework C# compiler installed, run:
 ```powershell
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:anycpu /optimize+ /win32icon:Kral-Parlaklik.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /out:dist\Monitor-Parlaklik.exe BrightnessApp.cs
 ```
-
-`MakeIcon.ps1` regenerates the icon asset.
-
-## Dashboard
